@@ -17,7 +17,7 @@ deallocateAiManagement:
 	.align	2, 0
 
 	.4byte	_gameData
-	.4byte	0xcbc
+	.4byte	0xcb8
 	.4byte	Str_872CA94
 .L80577C4:
 	ldr	r2, .L80577D0
@@ -29,7 +29,7 @@ deallocateAiManagement:
 .L80577D0:
 	.align	2, 0
 
-	.4byte	0xddc
+	.4byte	0xdd8
 	thumb_func_end deallocateAiManagement
 
 .align 2, 0 @ Don't pad with nop.

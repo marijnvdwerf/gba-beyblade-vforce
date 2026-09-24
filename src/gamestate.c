@@ -1,5 +1,7 @@
 #include "gamestate.h"
 
+#include <agb/memory_map.h>
+
 #include "battery.h"
 #include "beyblade.h"
 #include "include_asm.h"
@@ -53,7 +55,9 @@ void sub_80510FC(void)
 
     _currentGameState->unk0 = 0;
     _currentGameState->unk6E8 = 0;
+#if !DEBUG
     _currentGameState->unk6AB = 1;
+#endif
     _currentGameState->unk6C0 = 0;
     _currentGameState->unk6BC = 0;
     _currentGameState->unk6EA = 0xFFFF;
@@ -80,8 +84,12 @@ void sub_80510FC(void)
     __fastMemoryCopyARM(_807576c, _currentGameState->unk5E4, 0x40);
     __fastMemoryCopyARM(_80757ac, _currentGameState->unk624, 0x40);
     __fastMemoryCopyARM(_80757ec, _currentGameState->unk664, 0x40);
+#if DEBUG
+    _currentGameState->unk6A8 = 0;
+#else
     _currentGameState->unk6A4 = _currentGameState->unk6A5 = _currentGameState->unk6A6
         = _currentGameState->unk6A7 = _currentGameState->unk6A8 = _currentGameState->unk6A9 = 0;
+#endif
     for (index = 0; index <= 0x6C; index++) {
         found = 0;
         for (j = 0; _80788cc[j] >= 0; j++) {
@@ -206,7 +214,9 @@ void sub_8051488(void)
         sub_804B00C(_currentGameState->unk6E4);
         __fastMemoryCopyARM(save->levelStates, &_currentGameState->unk4, 0xA8 << 3);
         __fastMemoryCopyARM(save->unk548, _currentGameState->unk594, 0x10);
+#if !DEBUG
         sub_8051640(1);
+#endif
     }
 }
 
@@ -234,13 +244,37 @@ unk8 sub_80515A4(void)
     BackupBlock* data;
     s32 size;
     unk8 result;
+#if DEBUG
+    u16 soundEnable;
+    u16 soundControl;
+    u16 dmaControl;
+    u16 timerControl;
+#endif
 
     data = &_currentGameState->unk6FC.block0;
     size = 0x564;
     sub_80513AC();
+#if DEBUG
+    soundEnable = *(vu16*)REG_SOUNDCNT_X;
+    *(vu16*)REG_SOUNDCNT_X = 0;
+    soundControl = *(vu16*)REG_SOUNDCNT_H;
+    *(vu16*)REG_SOUNDCNT_H = 0;
+    dmaControl = *(vu16*)REG_DMA1CNT_H;
+    *(vu16*)REG_DMA1CNT_H = 0;
+    timerControl = *(vu16*)REG_TM1CNT_H;
+    *(vu16*)REG_TM1CNT_H = 0;
+#else
     Sound_8062694();
+#endif
     result = sub_80574D0(data, 0, size);
+#if DEBUG
+    *(vu16*)REG_TM1CNT_H = timerControl;
+    *(vu16*)REG_DMA1CNT_H = dmaControl;
+    *(vu16*)REG_SOUNDCNT_X = soundEnable;
+    *(vu16*)REG_SOUNDCNT_H = soundControl;
+#else
     Sound_80626E0();
+#endif
     return result;
 }
 
@@ -249,15 +283,40 @@ unk8 sub_80515E0(void)
     BackupBlock* data;
     s32 size;
     unk8 result;
+#if DEBUG
+    u16 soundEnable;
+    u16 soundControl;
+    u16 dmaControl;
+    u16 timerControl;
+#endif
 
     data = &_currentGameState->unk6FC.block0;
     size = 0x564;
+#if DEBUG
+    soundEnable = *(vu16*)REG_SOUNDCNT_X;
+    *(vu16*)REG_SOUNDCNT_X = 0;
+    soundControl = *(vu16*)REG_SOUNDCNT_H;
+    *(vu16*)REG_SOUNDCNT_H = 0;
+    dmaControl = *(vu16*)REG_DMA1CNT_H;
+    *(vu16*)REG_DMA1CNT_H = 0;
+    timerControl = *(vu16*)REG_TM1CNT_H;
+    *(vu16*)REG_TM1CNT_H = 0;
+#else
     Sound_8062694();
+#endif
     result = sub_8057568(0, data, size);
+#if DEBUG
+    *(vu16*)REG_TM1CNT_H = timerControl;
+    *(vu16*)REG_DMA1CNT_H = dmaControl;
+    *(vu16*)REG_SOUNDCNT_X = soundEnable;
+    *(vu16*)REG_SOUNDCNT_H = soundControl;
+#else
     Sound_80626E0();
+#endif
     return result;
 }
 
+#if !DEBUG
 u8 sub_8051618(void)
 {
     if (sub_805137C() == 0) {
@@ -265,16 +324,21 @@ u8 sub_8051618(void)
     }
     return 0;
 }
+#endif
 
+#if !DEBUG
 u8 sub_805162C(void)
 {
     return _currentGameState->unk6AB;
 }
+#endif
 
+#if !DEBUG
 void sub_8051640(unk32 value)
 {
     _currentGameState->unk6AB = value;
 }
+#endif
 
 s32 getSomeLevelID(void)
 {

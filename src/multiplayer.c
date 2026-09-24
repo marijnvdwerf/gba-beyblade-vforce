@@ -255,10 +255,18 @@ unk8 sub_806014C(Packet* arg0, Packet* arg1, unk8 arg2)
                 if (*(vu16*)REG_SIOMULTI1 == 0xDEAF) {
                     matchCount++;
                 }
+#if DEBUG
+                if (*(vu16*)REG_SIOMULTI2 == 0xDEAF) {
+#else
                 if (_unk3005DC4->unk4 > 2 && *(vu16*)REG_SIOMULTI2 == 0xDEAF) {
+#endif
                     matchCount++;
                 }
+#if DEBUG
+                if (*(vu16*)REG_SIOMULTI3 == 0xDEAF) {
+#else
                 if (_unk3005DC4->unk4 > 3 && *(vu16*)REG_SIOMULTI3 == 0xDEAF) {
+#endif
                     matchCount++;
                 }
                 if (matchCount >= _unk3005DC4->unk4) {
@@ -286,11 +294,17 @@ void sub_80603E8(void)
 
 void sub_8060404(void)
 {
+#if DEBUG
+    _unk3005DC4->unk3 = _unk3005DC4->unk4;
+    _unk3005DC4->unk14 |= 2;
+    _unk3005DC4->unk2 = (*(vu16*)REG_SIOCNT >> 4) & 3;
+#else
     _unk3005DC4->unk2 = (*(vu16*)REG_SIOCNT >> 4) & 3;
     if (_unk3005DC4->unk2 < _unk3005DC4->unk4) {
         _unk3005DC4->unk3 = _unk3005DC4->unk4;
         _unk3005DC4->unk14 |= 2;
     }
+#endif
 }
 
 INCLUDE_ASM("asm/dump/8057b80-debug/8060434.s");

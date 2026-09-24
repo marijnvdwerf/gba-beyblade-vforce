@@ -476,7 +476,11 @@ void initProjectileSystem(void)
     sub_8063220(palette2, 0x1F, 8, 8);
     palette3 = &system->palette5C;
     sub_80631B0(palette3, (void*)PLTT, 0, 0x100, 8);
+#if DEBUG
+    sub_8063544(palette3, 0xC0, 0x10, 0, 0, 10, 10, 10, 0x1F);
+#else
     sub_8063544(palette3, 0xC0, 0xE, 0, 0, 10, 10, 10, 0x1F);
+#endif
     system->unk70 = 0;
     system->unk72 = 0;
     system->unk74 = 0;
@@ -491,6 +495,7 @@ void initProjectileSystem(void)
     system->unk80 = 0;
     system->unk84 = 0;
     system->unk88 = 0;
+#if !DEBUG
     *(vu16*)REG_WININ = 0;
     *(vu16*)(REG_WINOUT) = 0xFFFF;
     *(vu16*)REG_WIN0H = 0xF0;
@@ -498,6 +503,7 @@ void initProjectileSystem(void)
     *(vu16*)REG_WIN0V = (system->unk7C.parts.unk7C >> 4);
     *(vu16*)(REG_WIN1V) = (0xA0 - ((system->unk7C.parts.unk7C >> 4))) << 8 | 0xA0;
     *(vu16*)REG_DISPCNT |= 0x6000;
+#endif
 }
 
 unk32 sub_8055274(void)

@@ -5,7 +5,7 @@ Living document for the next manager session. Rules of engagement are in
 is stuck, and what to do next. Update it on every merge, agent start/finish
 and change of plan.
 
-Last updated: 2026-09-15 (session 13): 767 C / 258 asm / 75% by count, 26 TUs; all raw-decomp-* branches merged; us/eu/debug builds (EU validated), debug `#if DEBUG` sweep in progress (uncommitted).: 734 C / 291 asm / 72% by count, 21 TUs; ARM bank 2 matched + 10 typed parks.
+Last updated: 2026-09-15 (session 13): 767 C / 258 asm / 75% by count, 26 TUs; all raw-decomp-* branches merged; us/eu/debug builds (EU validated), debug branch: full data alignment + code pass done, 43-byte residue (rider struct + festate) parked for the user.: 734 C / 291 asm / 72% by count, 21 TUs; ARM bank 2 matched + 10 typed parks.
 
 ## Session 13 (2026-09-15)
 
@@ -120,6 +120,64 @@ Last updated: 2026-09-15 (session 13): 767 C / 258 asm / 75% by count, 26 TUs; a
   of them: handler tables, mainLoop) lack bit 0 — MEASURED fix is
   `sym = 0xADDR | 1;` (ld masks bit 0 for `bl`; `.thumb_set` on an
   absolute value does NOT set the bit); not yet applied.
+- DEBUG DATA CAMPAIGN (2026-09-16, opus agent, ALL UNCOMMITTED): beta-vs-build
+  divergence 8.45% -> 0.080% (0x1A53 bytes). Validated readers in tools/:
+  spritesheet.py (104/104; .bbsprites format documented in-file),
+  bbasset.py (tilemaps 198/198: size=max(tileOffset+tileBytes,mapOffset+mapBytes);
+  LZ77 170/170; filler00 is NOT a size — content statistic, unmodelled),
+  geometry.py (56/56; spline record's 2nd u32 = its byte length),
+  linedata.py (56/56 incl. round-trip; record u16 count is NOT the object
+  count — bounded by next slot pointer). Generators (idempotent, BRIDGES
+  table holds the hand-bridged legacy Pal_82CB828/SpriteSheet_82CBA28 pair
+  — beta kept an older sheet layout with sparse 4-colour palette rows):
+  bbasset-gen-debug.py (dataA/data6/dataB/data7/dataC .if DEBUG arms),
+  geometry-gen-debug.py (42 debug variant .s), metadata-gen-debug.py
+  (all 56; user's 3-5/7-5/7-7 stopgaps archived to
+  data/debug/*/metadata-user-draft.s, US bodies restored from HEAD),
+  strings-gen-debug.py (strings0.c #if DEBUG arm, 2313 Str_debug_*; layout
+  rule next=(addr+len+1+3)&~3), undefined-sync.py. data/debug/: 519 files.
+  undefined.txt: 2542 absolutes from real link errors (2011 beta addrs,
+  531 US + "absent from beta"). Beta pads ROM tail 0xFF -> ROM_PAD_BYTE
+  (debug only). data1.s self-aligned (-0x918 = strings shrinkage).
+  US/EU rom.gba SHA-verified unchanged by all of it.
+- DEBUG CAMPAIGN COMPLETE (2026-09-16, wip commits 67f61e5e + 6015fdc1):
+  beta residue 8.45% -> 162 BYTES (0.0019%), all C code. IWRAM fork resolved
+  as (a): constraint-solved `#if DEBUG` DEFINITION ORDER in src/ram.c
+  (tools/ram-gen-debug.py, fixed-point; 655 hard constraints from diff=0
+  objects' pools, 0 conflicts, 0 regressions, 23 objects newly matched incl.
+  crt0) + one ld shim (`. = 0xDE0` -> 0xE30 under DEBUG). data8/9/12 tables
+  wrapped by tools/table-gen-debug.py (74 regions, interior `Sym + 0xNN`
+  forms, local labels preserved, monotone+idempotent) -> all diff=0.
+  Metadata re-dumped via user-commissioned tools/dump-metadata.py (beta
+  LevelDescriptions: base 0x080744E4, stride 0xCC — US +0x0C word `unkC`
+  absent, metadata ptr +0x28, lang tables +0x3C; probe-stride fits shape
+  empirically). 196/219 debug objects byte-match the beta. US/EU SHAs
+  verified unchanged throughout (257fa5ba… / f3abd032…).
+- DEBUG CODE PASS (wip commits de4f197d, e682ed96): 162 -> 43 BYTES,
+  216/219 objects match the beta. Structural finds (all direct edits — this
+  branch no longer keeps US/EU matching; ifdefs come later, user's call):
+  LevelDescription is 0xCC in common.h (unkC removed; codegen-proven,
+  `ldr [r0,#0x28]`); GameData.padB5C 0x2C->0x28 (beta is 4 B shorter before
+  PolyTable — cleared 9 objects; field names >= 0xB88 still spell US
+  offsets, off by 4); beta font/fallback sheets are different assets —
+  solved with `global` aliases in the GENERATED dataA/data7 DEBUG arms
+  (regeneration would drop them — caveat in the learnings note); GameData
+  offsets inside still-INCLUDE_ASM dumps must be hand-edited (ai,
+  gameinit done; more will surface as structs change). transition `<=5`,
+  menuobject tables +8, effects +0x7E, festate `>0x3C` + Asset_debug sheet.
+  ram-gen-debug.py gained name-keyed ABS_TARGET pins (layer fixed).
+- REMAINING 43 BYTES (3 objects), for the user:
+  (1) rider 32 + riderstate 3: beta RiderBase drops ONE word before 0x234
+  (unk238->0x234, unk2FC->0x2F8, unk3CC->0x3C8; Actor spacing unchanged).
+  Removing unk234 or unk230+pad232 breaks compilation, and riderphysics/hud
+  match the beta WITH their unk230/unk234 accesses — needs the user's
+  knowledge of those fields. (2) festate 5: two swapped showNumber stack
+  slots and a `(arg2>>8)+0x12` -> +0x18 where agbcc CSEs four identical
+  expressions — both hit the SIZE TRAP (fixing the byte changes object size
+  and shifts the whole ROM; always recheck ROM-wide size, not just the
+  site); plus one genuinely different string literal
+  (Str_debug_86F9834 -> Str_debug_86F9D4C at sub_8043DB8+0x160).
+  Evidence + traps in docs/learnings/debug-code-residue-2026-09-16.md.
 - Lessons: as `--defsym` silently evaluates a symbol name to 0 (integers
   only); CMake de-duplicates repeated `--defsym` tokens (use
   `--defsym=X=Y`); an opus agent with a scripted probe matrix (template

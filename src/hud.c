@@ -4,6 +4,7 @@
 #include "gameinit.h"
 #include "gamestate.h"
 #include "include_asm.h"
+#include "keystate.h"
 #include "levelhud.h"
 #include "motion.h"
 #include "music.h"
@@ -12,6 +13,11 @@
 #include "sprite.h"
 #include "spritetext.h"
 #include "unsorted.h"
+
+#if DEBUG
+extern const unk8 Str_debug_8723708[];
+extern const unk8 Str_debug_8723710[];
+#endif
 
 extern const SpriteSheet SpriteSheet_82B1A84;
 extern const unk8 LargeFontMeta[];
@@ -39,9 +45,11 @@ void LoadHUD(void)
     gameData = _gameData;
     allocFont(&gameData->levelHud.text0, &SpriteSheet_82B1A84, LargeFontMeta, 0, -0x10, 0xF0, 2);
     allocFont(&gameData->levelHud.text1, &SpriteSheet_82B1A84, LargeFontMeta, 0, 0xA0, 0xF0, 2);
+#if !DEBUG
     sub_80611FC(&gameData->levelHud.text0, 4);
     sub_80611FC(&gameData->levelHud.text1, 4);
     sub_80611EC(&gameData->levelHud.text1, 0xE);
+#endif
     allocFont(&gameData->levelHud.text2, &SpriteSheet_82B05EC, ShadowFontMeta, 0, -0x20, 0xEE, 0);
     gameData->levelHud.unkF4 = 0;
     gameData->levelHud.unkF8 = 0;
@@ -87,10 +95,14 @@ void sub_804EE54(void)
 {
     GameData* base;
     LevelHudData* state;
+#if !DEBUG
     s32 maxY;
+#endif
     s32 mode;
     unk32 mode2;
+#if !DEBUG
     SpriteTextCleanup* text1;
+#endif
 
     base = _gameData;
     state = &base->levelHud;
@@ -106,6 +118,7 @@ void sub_804EE54(void)
                 }
             }
             break;
+#if !DEBUG
         case 6: {
             s32 status;
 
@@ -122,6 +135,7 @@ void sub_804EE54(void)
             sub_8061844(text1, state->text1.x >> 8, (text1->y + ((maxY - text1->y) >> 3)) >> 8);
             break;
         }
+#endif
         case 2:
             mode = (sub_8057C40() >> 4) & 7;
             if ((mode & 3) == 0) {
@@ -139,7 +153,11 @@ void sub_804EE54(void)
                 sub_8050578(&state->motion0, 0, 0x100);
             }
             break;
+#if DEBUG
+        case 8:
+#else
         case 5:
+#endif
             mode = (sub_8057C40() >> 4) & 7;
             if ((mode & 3) == 0) {
                 mode2 = mode >> 2;
@@ -176,6 +194,9 @@ void sub_804F05C(LevelHudData* arg0)
     s32 temp;
     s32 time;
     s32 y;
+#if DEBUG
+    s32 textY;
+#endif
     unk8 finalMode;
     SpriteTextCleanup* text2;
 
@@ -258,10 +279,19 @@ void sub_804F05C(LevelHudData* arg0)
         state->unk11C->y = y;
     }
     text2 = &state->text2;
+#if DEBUG
+    textY = y >> 8;
+    sub_8061844(text2, 0xA, textY + 0x14);
+#else
     temp = y >> 8;
     sub_8061844(text2, 0xA, temp + 0x14);
+#endif
     if (sub_8051780(4) == 0) {
+#if DEBUG
+        sub_8061844(&state->text3, 0xD0, textY + 4);
+#else
         sub_8061844(&state->text3, 0xD0, temp + 4);
+#endif
         state->unk124->y = y;
     }
     time = _gameData->base.unk234 << 4;
@@ -274,7 +304,28 @@ void sub_804F05C(LevelHudData* arg0)
     } else {
         finalMode = 0xF;
     }
-    sub_8061C48(&state->text2, time, finalMode);
+#if DEBUG
+    if ((_keyInput & 4) != 0) {
+        Actor* actor;
+        s32 x;
+        s32 y;
+        s32 z;
+
+        actor = &_gameData->base.unk238;
+        x = actor->x >> 12;
+        y = actor->y >> 12;
+        z = actor->z >> 12;
+        sub_8061660(&state->text2, Str_debug_8723708, 0xF);
+        showNumber(&state->text2, GetLevelDescriptionNo(), 0xE);
+        showString(&state->text2, Str_debug_8723710, 0xF);
+        showNumber(&state->text2, x, 0xE);
+        showString(&state->text2, Str_debug_8723710, 0xF);
+        showNumber(&state->text2, y, 0xE);
+        showString(&state->text2, Str_debug_8723710, 0xF);
+        showNumber(&state->text2, z, 0xE);
+    } else
+#endif
+        sub_8061C48(&state->text2, time, finalMode);
 }
 
 void sub_804F2A0(LevelHudData* arg0)
@@ -397,9 +448,13 @@ void sub_804F478(LevelHudData* arg0)
                 sub_804F84C(1);
                 if (mode == 0x10) {
                     sub_804FB6C();
+#if DEBUG
+                    sub_8053920();
+#else
                     if (sub_8051780(4) == 0) {
                         sub_8053954();
                     }
+#endif
                     sub_804ABFC(5);
                 } else {
                     sub_804ABFC(4);

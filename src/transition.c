@@ -55,7 +55,7 @@ void sub_804257C(FrontendState* state, unk32 command)
             _unk30000DC = 0;
         }
         if ((_unk30000E4 >> 8) == 0) {
-            if (_unk30000E0 <= 4) {
+            if (_unk30000E0 <= 5) {
                 _unk30000DC = 1;
                 _unk30000E8 = 0x5800;
                 _unk30000F0 = 0;

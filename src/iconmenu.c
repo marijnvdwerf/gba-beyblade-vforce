@@ -9,7 +9,11 @@
 #include "sprite.h"
 #include "spritetext.h"
 
+#if DEBUG
+void newIconMenu(FrontendMenu* menu, const FrontendMenuData* data)
+#else
 void newIconMenu(FrontendMenu* menu, const FrontendMenuData* data, unk32 count)
+#endif
 {
     FrontendMenuItem* item;
     FrontendMenuItemData* itemData;
@@ -35,9 +39,20 @@ void newIconMenu(FrontendMenu* menu, const FrontendMenuData* data, unk32 count)
     menu->unk38 = data->y;
     menu->step = 0x10000 / data->itemCount;
     menu->velocity = 0;
+#if DEBUG
+    menu->unk8 = 0;
+    menu->position = 0;
+#else
     menu->position = 0xFFFF - count * menu->step;
+#endif
+#if !DEBUG
     menu->unk8 = menu->position;
+#endif
+#if DEBUG
+    menu->selection = 0;
+#else
     menu->selection = count;
+#endif
     menu->timer = 0;
     menu->timerTarget = 0;
     menu->targetPosition = data->scale;
@@ -51,10 +66,18 @@ void newIconMenu(FrontendMenu* menu, const FrontendMenuData* data, unk32 count)
         offsetY = Unk_874CC3C[angleIndex] * data->scale >> 8;
         item->data = itemData;
         item->unk10 = itemData->nextPosition;
+#if DEBUG
+        item->position = i == 0 ? itemData->previousPosition : itemData->nextPosition;
+#else
         item->position = i == count ? itemData->previousPosition : itemData->nextPosition;
+#endif
         item->x = itemData->unk18;
         item->y = itemData->unk1C;
+#if DEBUG
+        item->sprite = allocSprite(i == 0 ? 1 : 2);
+#else
         item->sprite = allocSprite(i == count ? 1 : 2);
+#endif
         item->unk18 = 0;
         if (item->sprite != NULL) {
             LoadSpriteSheet(item->sprite, itemData->spriteSheet, data->x - item->x + offsetX,

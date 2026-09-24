@@ -280,6 +280,13 @@ set_source_files_properties(src/backup.c PROPERTIES
 set_source_files_properties(src/iwram.c PROPERTIES
     COMPILE_OPTIONS "-marm")
 
+# Debug builds link undefined.txt as an extra linker script: it defines the
+# symbols the debug ROM still lacks as absolute addresses (`sym = 0x08xxxxxx;`).
+if(GAME_DEBUG)
+    target_link_options(rom PRIVATE "-T${CMAKE_SOURCE_DIR}/undefined.txt")
+    set_property(TARGET rom APPEND PROPERTY LINK_DEPENDS "${CMAKE_SOURCE_DIR}/undefined.txt")
+endif()
+
 # Inputs for the generic GBA rom module (cmake/gba.cmake).
 set(ROM_LINKER_SCRIPT "${CMAKE_SOURCE_DIR}/ld_script.ld")
 set(ROM_LINKER_SCRIPT_DEFINES
@@ -291,5 +298,10 @@ set(ROM_VERSION "${GAME_VERSION}")
 set(ROM_SHA1 "${GAME_SHA1}")
 set(ROM_VALIDATED "${GAME_VERSION_VALIDATED}")
 set(ROM_VERSIONS us eu debug)
+# The beta ROM pads the space after the last section with 0xFF; the retail US
+# and EU ROMs pad with 0x00, which is objcopy's default.
+if(GAME_DEBUG)
+    set(ROM_PAD_BYTE 0xFF)
+endif()
 
 include(cmake/gba.cmake OPTIONAL)

@@ -1,7 +1,6 @@
 #include "beyblade.h"
 #include "gamestate.h"
 #include "geometry.h"
-#include "include_asm.h"
 #include "levelhud.h"
 #include "ram.h"
 #include "unsorted.h"
@@ -104,9 +103,11 @@ void sub_8056EC0(void)
     i = 0;
     while (i < data->count) {
         if ((data->collectedBits[i >> 5] & (1 << (i & 0x1F))) != 0) {
+#if !DEBUG
             if ((state->unk10[i >> 5] & (1 << (i & 0x1F))) == 0) {
                 sub_8051640(0);
             }
+#endif
             metadata = GetLineMetaData(geometry, cursor->line);
             object = getLineMetaobjectByTypeAndId(geometry, metadata, 1, 0x37AE);
             if (object != NULL) {

@@ -31,7 +31,13 @@ Start:
 	    .byte 0x65,0xc0,0x7c,0x63,0x87,0xf0,0x3c,0xaf
 	    .byte 0xd6,0x25,0xe4,0x8b,0x38,0x0a,0xac,0x72
 	    .byte 0x21,0xd4,0xf8,0x07       @ Nintendo Logo Character Data (8000004h)
+
+.if DEBUG
+        .ascii  "DMF_BMX2_F\0\0"        @ Game Title
+.else
         .ascii  "BEYBLADE: UL"          @ Game Title
+.endif
+
     .if DEBUG
         .ascii  "AGBJ"                  @ Game Code
     .elseif REGION == REGION_EU
@@ -39,7 +45,13 @@ Start:
     .else
         .ascii  "BEYE"
     .endif
+
+.if DEBUG
+        .byte   0x30,0x31               @ Maker Code (80000B0h)
+.else
         .byte   0x37,0x30               @ Maker Code (80000B0h)
+.endif
+
         .byte   0x96                    @ Fixed Value (80000B2h)
         .byte   0x00                    @ Main Unit Code (80000B3h)
         .byte   0x00                    @ Device Type (80000B4h)

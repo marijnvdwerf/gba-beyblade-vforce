@@ -1,5 +1,8 @@
     .include "asm/common.inc"
 
+.if DEBUG
+    .include "data/debug/2-7/metadata.s"
+.else
 global LineDataE02S07
     .4byte NULL
     .4byte NULL
@@ -166,4 +169,4 @@ LineDataE02S07_35:
     linedata_2 0xD679, SpriteSheet_822FEC4
     linedata_2 0xFB93, SpriteSheet_8230398
     linedata_4 0xFB93, -64, 16, 0
-
+.endif

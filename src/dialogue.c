@@ -8,7 +8,6 @@
 #include "effects.h"
 #include "frontend.h"
 #include "gamestate.h"
-#include "include_asm.h"
 #include "language.h"
 #include "ram.h"
 #include "sprite.h"
@@ -42,8 +41,12 @@ void teletypeDefaultUserCodeHandler(TeletypeState* state, unk32 command)
     case 0x61:
         sideA = code == 0x61;
         head = GetTalkingHead(value);
+#if DEBUG
+        sub_8055C04(effects, sideA, head->unk18, head->unk1C);
+#else
         sub_8055C04(effects, sideA, sideA != 0 ? head->unk20 : head->unk18,
             sideA != 0 ? head->unk24 : head->unk1C);
+#endif
         if (sub_8055C18(effects, sideA) != 0) {
             sub_8055B7C(effects, sideA);
             return;
@@ -100,7 +103,9 @@ void sub_80420C4(FrontendState* state, unk32 command)
     s32 blend;
     unk32 layer;
     LevelState* levelState;
+#if !DEBUG
     SpriteEntry* sprite;
+#endif
 
     base = state->bgLayers;
     switch (command) {
@@ -124,8 +129,13 @@ void sub_80420C4(FrontendState* state, unk32 command)
         sub_8063F5C(_unk300007C, teletypeDefaultUserCodeHandler);
         _unk3000EE8 = &_unk3000080;
         _unk3000EEC.unk0 = 0;
+#if DEBUG
+        sub_8055914(
+            &_unk3000080, GetTalkingHead(0)->unk18, GetTalkingHead(0)->unk18, 0x1700, 0x1700);
+#else
         sub_8055914(
             &_unk3000080, GetTalkingHead(0)->unk18, GetTalkingHead(0)->unk20, 0x1700, 0x1700);
+#endif
         _unk30000D4 = 0;
         _unk30000D5 = 0;
         _unk30000D6 = 0;
@@ -139,10 +149,12 @@ void sub_80420C4(FrontendState* state, unk32 command)
         *(vu16*)REG_WIN0V = 0;
         *(vu16*)REG_WIN1H = 0xF0;
         *(vu16*)REG_WIN1V = 0x60A0;
+#if !DEBUG
         sprite = allocSprite(0);
         _unk30000D8 = sprite;
         LoadSpriteSheet(_unk30000D8, &SpriteSheet_821CB80, 0xDC00, 0x8C00, 0, 0, 0, 0);
         sub_8061168(_unk30000D8, 0xB);
+#endif
         _unk30000CC = 0x10;
         _unk30000D0 = 0;
         break;
@@ -178,17 +190,21 @@ void sub_80420C4(FrontendState* state, unk32 command)
             }
             _unk3000EEC.unk0 = (_unk3000EEC.unk0 & 0xFFFFC3FF) | (count << 10);
         }
+#if !DEBUG
         _unk30000D8->frame.word = (sub_8057C40() >> 8) & 1;
         if (sub_806417C(_unk300007C) != 0) {
             _unk30000D8->y = 0x8C00;
         } else {
             _unk30000D8->y = 0xA000;
         }
+#endif
         sub_805599C(&_unk3000080);
         break;
     case 7:
         sub_8063F64(_unk300007C);
+#if !DEBUG
         sub_8060A94(_unk30000D8);
+#endif
         sub_8055C30(&_unk3000080);
         break;
     case 8:

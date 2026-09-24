@@ -24,7 +24,11 @@ void s_rider_804C4B4(RiderBase* rider, Actor* actor)
 {
     unk32 unused;
 
+#if DEBUG
+    __fastMemoryClearARM(0, rider, 0x234);
+#else
     __fastMemoryClearARM(0, rider, 0x238);
+#endif
     actor->unk54 = -0x1A;
     actor->unk68 = 0;
     rider->unk0 = actor;
@@ -162,7 +166,9 @@ void s_rider_804C4B4(RiderBase* rider, Actor* actor)
     rider->unk22A = (_currentGameState->unkC64 & 2) != 0 ? 0x30 : 0x10;
     rider->unk234 = 0;
     rider->unk22E = 0;
+#if !DEBUG
     rider->unk230 = 0;
+#endif
     SetRiderFlag(rider, 0x102);
 }
 
@@ -375,12 +381,18 @@ void sub_804CB08(RiderBase* rider, Actor* actor)
                 rider->unk208 -= 0xF0;
             sub_804ABFC(0x13);
         }
+#if DEBUG
+        if ((heldInput & 2) != 0 && rider->unk208 > 0x1FF) {
+#else
         if ((pressedInput & 2) != 0 && rider->unk230 == 0)
             rider->unk230 = 0x10;
         if (((heldInput & 2) != 0 || rider->unk230 != 0) && rider->unk208 > 0x1FF) {
+#endif
             SetRiderFlag(rider, 0x80000);
+#if !DEBUG
             if (rider->unk230 != 0)
                 rider->unk230--;
+#endif
             rider->unk52 = 0x16;
             rider->unk50 = 0x16;
             timer1 = &rider->unk52;
@@ -427,10 +439,14 @@ void sub_804CEF4(RiderBase* rider, unk32 action)
     if (action <= 4) {
         switch (action) {
         case 0:
+#if DEBUG
+            rider->unk208 = 0x208 - 8;
+#else
             if (RiderHasFlag(rider, 8) == 0)
                 rider->unk208 = 0x208 - 8;
             else
                 rider->unk208 >>= 1;
+#endif
             break;
         case 1:
             rider->unk208 += -0x600;
@@ -488,6 +504,9 @@ void sub_804D048(RiderBase* rider)
         if (_gameData->unk1618 != 0) {
             if (_currentGameState->unk6A4 == 2) {
                 SetRiderFlag(rider, 0x20000);
+#if DEBUG
+                sub_8053E18(0);
+#endif
                 _gameData->unk434.unk224 = 0;
             } else {
                 initGameloop2();
@@ -536,15 +555,24 @@ void sub_804D110(RiderBase* rider, Actor* other)
             else
                 rider->unk208--;
         }
+#if !DEBUG
         if (rider->unk208 <= 0x100) {
             sub_804C0EC(rider->unk4, (sub_8057C40() >> 6) & 1);
         }
+#endif
         sub_804F824(rider->unk208 * 21);
+#if !DEBUG
         if (rider->unk208 <= 0xFF && sub_804AD60() == 0)
             sub_804ABFC(0xF);
+#endif
         if (RiderHasFlag(rider, 0x20000) == 0 && (rider->unk208 <= 0 || other->z < -0x10000)) {
+#if DEBUG
+            sub_804ABFC(0xF);
+#endif
             sub_804FAD4();
+#if !DEBUG
             sub_80556C4();
+#endif
             SetRiderFlag(rider, 0x8000000);
             sub_804D048(rider);
         }
@@ -554,9 +582,11 @@ void sub_804D110(RiderBase* rider, Actor* other)
         if (rider->unk208 <= 0x200) {
             rider->unk208 -= 3;
             SetRiderFlag(rider, 0x2000);
+#if !DEBUG
             if (rider->unk208 <= 0x100) {
                 sub_804C0EC(rider->unk4, (sub_8057C40() >> 6) & 1);
             }
+#endif
         }
         if (rider->unk208 < 0)
             rider->unk208 = 0;
@@ -573,7 +603,9 @@ void sub_804D110(RiderBase* rider, Actor* other)
                 SetRiderFlag(rider, 0x1000);
                 sub_804C118(rider->unk4);
                 sub_8053920();
+#if !DEBUG
                 sub_804C0C0(rider->unk4);
+#endif
             }
         }
     }
@@ -831,8 +863,10 @@ unk8 sub_804DA48(RiderBase* rider, RiderBase* otherRider, s32 radius)
 
     pos0 = rider->unk0;
     pos1 = otherRider->unk0;
+#if !DEBUG
     if (RiderHasFlag(otherRider, 2))
         return 0;
+#endif
     x0 = pos0->x;
     y0 = pos0->y;
     z0 = pos0->z;

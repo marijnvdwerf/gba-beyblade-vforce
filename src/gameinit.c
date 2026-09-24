@@ -37,7 +37,11 @@ void initGame(void)
 {
     AllocatedBlock* block;
 
+#if DEBUG
+    block = slowAllocate(0x1640);
+#else
     block = slowAllocate(0x1644);
+#endif
     _levelDataBlockPtr = block;
     _gameData = (GameData*)block->address;
     __fastMemoryClearARM(0, &_gameData->unk1620, 0x18);
@@ -92,9 +96,9 @@ void initGameLoop(void)
     _gameData->unk990 = 0;
     _gameData->unk994 = 0;
     _gameData->unk91C = 0;
-    ridersBlock = slowAllocate(0x2990);
+    ridersBlock = slowAllocate(sizeof(RiderBase) * 10);
     if (ridersBlock == NULL) {
-        printf(Str_87294CC, 0x2990);
+        printf(Str_87294CC, sizeof(RiderBase) * 10);
     }
     _gameData->unk428 = ridersBlock;
     _gameData->unk42C = ridersBlock->address;
@@ -253,11 +257,13 @@ void sub_8053920(void)
     sub_804F800(_gameData->unk1638);
 }
 
+#if !DEBUG
 void sub_8053954(void)
 {
     _gameData->unk1638 = 5;
     sub_804F800(_gameData->unk1638);
 }
+#endif
 
 LevelGeometryTable* loadLevelGeometry(u16 arg0)
 {
@@ -333,19 +339,27 @@ void initCollisionData(void)
     s16 levelNo;
     LevelGeometryTable* geometry;
     LineMetadata** metadata;
+#if !DEBUG
     LevelDescription* description;
+#endif
     LevelGeometryAddresses* collision;
 
     levelNo = GetLevelDescriptionNo();
     metadata = getLevelMetadata(getSomeLevelID());
+#if !DEBUG
     description = getLevelDescription2();
+#endif
     geometry = LevelDesigns[levelNo].geometry;
     collision = &_gameData->unk434.geometry;
     if (geometry != NULL) {
         newCollisionDataRam(collision, geometry, 3);
     }
     StoreMetadataAddr(&_gameData->unk434.geometry, metadata);
+#if DEBUG
+    initQuadTree(&_gameData->unk7A4, collision, 0xB, 0x400, 0x80, 0x20);
+#else
     initQuadTree(&_gameData->unk7A4, collision, description->unkC, 0x400, 0x80, 0x20);
+#endif
 }
 
 void sub_8053B94(void)
@@ -378,11 +392,15 @@ void sub_8053B94(void)
         if (value < levelState->unk4) {
             currentGameState->unkC |= 4;
             levelState->unk4 = value;
+#if !DEBUG
             sub_8051640(0);
+#endif
         }
         if ((levelState->unk0 & 1) == 0) {
             levelState->unk0 |= 1;
+#if !DEBUG
             sub_8051640(0);
+#endif
             if ((sub_8051744() << 24) != 0) {
                 StoreLevelVar14(0x29);
                 sub_8049234(0x1C);
@@ -425,8 +443,10 @@ void initGameloop2(void)
     GameData* gameData;
 
     levelId = getSomeLevelID();
+#if !DEBUG
     sub_804AE8C();
     sub_804AFD4(0);
+#endif
     sub_8054FE0();
     deallocEventListeners();
     initLevelEnvironmentActors(levelId);
@@ -447,7 +467,9 @@ void initGameloop2(void)
     deallocateQuadTree(&_gameData->unk7A4);
     initCollisionData();
     sub_8056FAC();
+#if !DEBUG
     sub_804AD44();
+#endif
 }
 
 void sub_8053E18(u8 arg0)
@@ -460,6 +482,11 @@ void sub_8053E18(u8 arg0)
     } else {
         _gameData->unkC6C = 0x118;
         if (_gameData->unk1618 != 0) {
+#if DEBUG
+            if ((_currentGameState->unk6A4 & 2) == 0
+                || RiderHasFlag(&_gameData->base, 0x08000000) == 0)
+                sub_804FA40();
+#else
             if (_currentGameState->unk6A4 == 2) {
                 if (RiderHasFlag(&_gameData->base, 0x08000000) == 0)
                     sub_804FA40();
@@ -468,6 +495,7 @@ void sub_8053E18(u8 arg0)
             } else {
                 sub_804FA40();
             }
+#endif
         } else {
             sub_804FA40();
         }
@@ -479,7 +507,11 @@ void sub_8053E18(u8 arg0)
     }
 }
 
+#if DEBUG
+INCLUDE_ASM("asm/debug/debug_sub_08053270.s");
+#else
 INCLUDE_ASM("asm/dump/804a388-tutorial/8053ef8.s");
+#endif
 
 void sub_8053F0C(unk32 arg0)
 {

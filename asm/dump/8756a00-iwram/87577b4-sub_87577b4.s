@@ -92,7 +92,7 @@ loc_87578B4:
 		B	loc_8757A44
 
 off_87578D8:
-    .4byte 0x3005E50
+    .4byte _soundMixerPlus
 off_87578DC:
     .4byte _unk3005E78
 

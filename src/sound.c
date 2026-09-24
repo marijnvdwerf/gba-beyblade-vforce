@@ -336,6 +336,7 @@ void Sound_806263C()
     _unk3005E40.var04 = 1;
 }
 
+#if !DEBUG
 void Sound_8062694(void)
 {
     *(vu16*)REG_SOUNDCNT_X = 0;
@@ -347,7 +348,9 @@ void Sound_8062694(void)
 
     __fastMemoryClearARM(0, _soundMixer, _unk3005E4C * 3);
 }
+#endif
 
+#if !DEBUG
 void Sound_80626E0(void)
 {
     *(vu16*)REG_SOUNDCNT_X = SOUND_DMG_ON;
@@ -364,6 +367,7 @@ void Sound_80626E0(void)
     _unk3000D90 = (unk8*)_soundMixer;
     _unk3000D94 = 0x10000 - _unk3005E4C;
 }
+#endif
 
 void Sound_onTimer1Overflow(void)
 {
@@ -784,6 +788,7 @@ void sub_8062C24(void)
     } while (_unk3005E08 <= 0);
 }
 
+#if !DEBUG
 unk32 Sound_8062E54(unk32 arg0)
 {
     SoundStructA* var1 = Sound_8062A50(arg0);
@@ -794,5 +799,6 @@ unk32 Sound_8062E54(unk32 arg0)
 
     return false;
 }
+#endif
 
 ASM_ZEROPAD

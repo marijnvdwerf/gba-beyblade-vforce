@@ -92,7 +92,9 @@ void sub_8055D64(Actor* actor, RiderBase* rider, LevelGeometryAddresses* geometr
         sub_80558B8();
         sub_804ABFC(0);
         if ((_currentGameState->unkC64 & 1) == 0) {
+#if !DEBUG
             if (rider->unk208 > 0x100)
+#endif
                 rider->unk208 -= 0x100;
         }
     }

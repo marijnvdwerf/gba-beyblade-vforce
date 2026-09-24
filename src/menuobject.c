@@ -22,7 +22,7 @@ void sub_8043370(FrontendState* object)
     s32 sign;
 
     data = object->unkB4->unk4->unk20;
-    table = &_8068840;
+    table = (const FrontendMotionData*)((const unk8*)&_8068840 + 8); /* beta: +8 */
     if (data != NULL) {
         state = &object->menuState;
         language = getLanguage();
@@ -93,7 +93,7 @@ void sub_8043558(FrontendState* object)
     UnkMenuItem* item;
 
     if (object->menuState.objectCount != 0) {
-        table = _8068868;
+        table = (const s32*)((const unk8*)_8068868 + 8); /* beta: +8 */
         motion = object->menuObjectItems;
         item = object->menuState.items;
         i = 0;

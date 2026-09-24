@@ -884,8 +884,10 @@ typedef struct RiderBase {
     unk16 unk22A; /* 0x22A */
     unk16 unk22C; /* 0x22C */
     unk16 unk22E;
+#if !DEBUG
     unk16 unk230;
     unk8 pad232[2];
+#endif
     unk32 unk234;
     Actor unk238;
     Actor unk2FC;
@@ -906,7 +908,9 @@ typedef struct RiderBase {
     struct AllocatedBlock* unk420;
     s16 unk424; /* 0x424 */
     unk8 pad426[2];
-} RiderBase; /* 0x428 */
+} RiderBase;
+
+typedef char RiderBaseSizeCheck[(sizeof(RiderBase) == (DEBUG ? 0x424 : 0x428)) ? 1 : -1];
 
 typedef struct PolyTable {
     unk16 unk0;
@@ -1184,8 +1188,9 @@ typedef struct LevelDescription {
     unk8 pad2[2];
     unk32 unk4;
     s32 unk8;
-    unk16 unkC;
-    unk8 padE[2];
+    /* The beta drops the 0x0C word: every later field sits 4 bytes lower and
+       the record is 0xCC, which is what asm/data9.s's LevelDescriptions emits
+       (56 * 0xCC) and what getLevelMetadata's +0x28 load expects. */
     u8 unk10;
     u8 unk11;
     unk8 pad12[2];
@@ -1215,7 +1220,7 @@ typedef struct LevelDescription {
     const unk8* unkCC;
 } LevelDescription;
 
-typedef char LevelDescriptionSizeCheck[(sizeof(LevelDescription) == 0xD0) ? 1 : -1];
+typedef char LevelDescriptionSizeCheck[(sizeof(LevelDescription) == 0xCC) ? 1 : -1];
 
 #define true 1
 #define false 0

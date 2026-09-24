@@ -48,7 +48,7 @@ loc_8757AE0:
 		BX	LR
 
 off_8757AF8:
-    .4byte 0x3005E50
+    .4byte _soundMixerPlus
 off_8757AFC:
     .4byte _unk3005E78
 

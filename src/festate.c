@@ -59,7 +59,7 @@ void sub_8043A0C(FrontendState* state, u32 arg1, u32 arg2)
         break;
     case 8:
         if (state->transition.value == 0
-            && (((_unk3005DA0 & 9) != 0 && arg2 > 0x7C) || arg2 == 0xF0)) {
+            && (((_unk3005DA0 & 9) != 0 && arg2 > 0x3C) || arg2 == 0xF0)) {
             sub_80490F8(state->unk0 + 1);
         }
         break;
@@ -74,7 +74,11 @@ void sub_8043A58(FrontendState* state, u32 arg1, u32 arg2)
         break;
     case 8:
         if (state->transition.value == 0
+#if DEBUG
+            && (((_unk3005DA0 & 9) != 0 && arg2 > 0x3C) || arg2 == 0xF0)) {
+#else
             && (((_unk3005DA0 & 9) != 0 && arg2 > 0x7C) || arg2 == 0xF0)) {
+#endif
 #if REGION == REGION_EU
             sub_804924C(6);
             sub_80490F8(8);
@@ -108,7 +112,11 @@ void sub_8043AA0(FrontendState* state, u32 arg1)
         _unk3000160 = 0x800;
         _unk3000164 = 0xD800;
         menu = &state->menu;
+#if DEBUG
+        newIconMenu(menu, _80689A4);
+#else
         newIconMenu(menu, _80689A4, 0);
+#endif
         sub_8050FEC(menu, 0x9600);
         _unk3000168 = 0;
         sub_8049168();
@@ -270,13 +278,29 @@ void sub_8043DB8(SpriteTextCleanup** arg0, LevelState* arg1, CurrentGameStateTai
 
 void sub_8043F40(SpriteTextCleanup** arg0, CurrentGameStateTail* arg1, s32 arg2)
 {
+#if DEBUG
+    sub_8061844(arg0[0], (arg2 >> 8) + 0x18, arg0[0]->y >> 8);
+#else
     sub_8061844(arg0[0], (arg2 >> 8) + 0x12, arg0[0]->y >> 8);
+#endif
     sub_8061844(arg0[1], (arg2 >> 8) + 0x80, arg0[1]->y >> 8);
+#if DEBUG
+    sub_8061844(arg0[2], (arg2 >> 8) + 0x18, arg0[2]->y >> 8);
+#else
     sub_8061844(arg0[2], (arg2 >> 8) + 0x12, arg0[2]->y >> 8);
+#endif
     sub_8061844(arg0[3], (arg2 >> 8) + 0x80, arg0[3]->y >> 8);
+#if DEBUG
+    sub_8061844(arg0[4], (arg2 >> 8) + 0x18, arg0[4]->y >> 8);
+#else
     sub_8061844(arg0[4], (arg2 >> 8) + 0x12, arg0[4]->y >> 8);
+#endif
     sub_8061844(arg0[5], (arg2 >> 8) + 0x80, arg0[5]->y >> 8);
+#if DEBUG
+    sub_8061844(arg0[6], (arg2 >> 8) + 0x18, arg0[6]->y >> 8);
+#else
     sub_8061844(arg0[6], (arg2 >> 8) + 0x12, arg0[6]->y >> 8);
+#endif
     sub_8061844(arg0[7], (arg2 >> 8) + 0x80, arg0[7]->y >> 8);
     sub_8061844(arg0[8], arg2 >> 8, arg0[8]->y >> 8);
     sub_8061844(arg0[9], arg2 >> 8, arg0[9]->y >> 8);
@@ -431,10 +455,16 @@ void sub_804444C(FrontendState* state, unk32 arg1)
     GameData* data;
     unk32 delta;
     s32 difference;
+#if !DEBUG
     s32 halfDifference;
+#endif
     s32 value;
+#if !DEBUG
     s32 total;
+#endif
+#if !DEBUG
     unk32 count;
+#endif
 
     record = &_gameData->unk15D4[1 - isMultiplayer()];
     packetState = &_gameData->unk15C4;
@@ -482,6 +512,28 @@ void sub_804444C(FrontendState* state, unk32 arg1)
         if (_unk30001B8 == 0 && sub_805FFE4() != 0 && sub_8060070() != 0
             && sub_8043970(record, 7) != 0) {
             _unk30001B8 = 1;
+#if DEBUG
+            if (_gameData->unk161B != 0) {
+                _currentGameState->unk6A8++;
+            } else if (_currentGameState->unk6A4 == 1) {
+                if (RiderHasFlag(&data->base, 0x800) != 0 && record->packet.unk4[7] == 0) {
+                    _currentGameState->unk6A7++;
+                    _unk30001BC = 1;
+                } else if (RiderHasFlag(&data->base, 0x800) == 0 || record->packet.unk4[7] == 0) {
+                    _unk30001BC = 2;
+                } else {
+                    _unk30001BC = 0;
+                }
+            } else if (RiderHasFlag(&data->base, 0x8000000) == 0 && record->packet.unk4[1] != 0) {
+                _currentGameState->unk6A7++;
+                _unk30001BC = 1;
+            } else if (RiderHasFlag(&data->base, 0x8000000) != 0 && record->packet.unk4[1] == 0) {
+                _unk30001BC = 2;
+            } else {
+                _unk30001BC = 0;
+                _currentGameState->unk6A8++;
+            }
+#else
             if (_gameData->unk161B != 0) {
                 _unk30001BC = 0;
             } else if (_currentGameState->unk6A4 == 1) {
@@ -504,6 +556,7 @@ void sub_804444C(FrontendState* state, unk32 arg1)
             } else if (_unk30001BC == 1) {
                 _currentGameState->unk6A7++;
             }
+#endif
         }
         delta = (_unk30001AC - _unk30001B0) >> 2;
         sub_80596AC(&state->bgLayers[3], -delta, 0);
@@ -541,11 +594,13 @@ void sub_804444C(FrontendState* state, unk32 arg1)
             }
         }
         if (sub_8043970(record, 7) != 0) {
+#if !DEBUG
             total = _currentGameState->unk6A5;
             count = _currentGameState->unk6A6;
             value = _currentGameState->unk6A7;
             difference = (count - _currentGameState->unk6A8) - value;
             halfDifference = ((total - _currentGameState->unk6A8) >> 1) + 1;
+#endif
             if (record->packet.unk4[6] != 0) {
                 _unk30001C0 = 1;
             }
@@ -553,6 +608,21 @@ void sub_804444C(FrontendState* state, unk32 arg1)
                 packetState->packet.unk2_4 = 1;
                 sub_8043960(packetState);
                 _unk30001AC = 0x10000;
+#if DEBUG
+                if (_currentGameState->unk6A5 != _currentGameState->unk6A6) {
+                    sub_80490F8(0x22);
+                } else {
+                    value = _currentGameState->unk6A7;
+                    difference = (_currentGameState->unk6A6 - _currentGameState->unk6A8) - value;
+                    if (value > difference) {
+                        sub_80490F8(0x23);
+                    } else if (difference > value) {
+                        sub_80490F8(0x24);
+                    } else {
+                        sub_80490F8(0x25);
+                    }
+                }
+#else
                 if (_currentGameState->unk6A5 == _currentGameState->unk6A6 && value == difference) {
                     sub_80490F8(0x25);
                 } else if (halfDifference - value <= 0) {
@@ -563,6 +633,7 @@ void sub_804444C(FrontendState* state, unk32 arg1)
                     sub_80490F8(0x22);
                 }
                 sub_804ABFC(8);
+#endif
             }
         }
         break;
@@ -594,7 +665,11 @@ void sub_80448F4(FrontendState* state, unk32 arg1)
         }
         _unk30001F8 = 0x800;
         _unk30001FC = 0xD800;
+#if DEBUG
+        newIconMenu(&state->menu, _8069108);
+#else
         newIconMenu(&state->menu, _8069108, 0);
+#endif
         sub_8050FEC(&state->menu, 0x9600);
         _unk3000200 = 0;
         if (sub_805FFE4() == 0 || sub_8060070() == 0) {
@@ -792,9 +867,17 @@ void sub_8044ED4(FrontendState* state, unk32 arg1)
         sub_8061660(&_unk3000290, _806DB8C[2][getLanguage()], 0xF);
         allocFont(&_unk30002C0, &SpriteSheet_82B05EC, ShadowFontMeta, 0x100, 0x78, 0xF0, 2);
         sub_8061660(&_unk30002C0, _806DB8C[0][getLanguage()], 0xF);
-        showNumber(&_unk30002C0, value, 0xF);
-        showString(&_unk30002C0, Str_86FD470, 0xF);
+#if DEBUG
         showNumber(&_unk30002C0, difference, 0xF);
+#else
+        showNumber(&_unk30002C0, value, 0xF);
+#endif
+        showString(&_unk30002C0, Str_86FD470, 0xF);
+#if DEBUG
+        showNumber(&_unk30002C0, value, 0xF);
+#else
+        showNumber(&_unk30002C0, difference, 0xF);
+#endif
         break;
     case 7:
         sub_8061204(&_unk30002C0);
@@ -954,7 +1037,11 @@ void sub_804541C(FrontendState* state, u32 arg1)
         _unk3000374 = 0x800;
         _unk3000378.value = 0xD800;
         menu = &state->menu;
+#if DEBUG
+        newIconMenu(menu, _80692A4);
+#else
         newIconMenu(menu, _80692A4, sub_805162C() == 0 ? 3 : 0);
+#endif
         sub_8050FEC(menu, 0x9600);
         break;
     }
@@ -1004,7 +1091,11 @@ void sub_804541C(FrontendState* state, u32 arg1)
                 sub_80490F8(0x28);
                 break;
             case 3:
+#if DEBUG
+                sub_80490F8(0x18);
+#else
                 sub_80490F8(0x29);
+#endif
                 break;
             }
         }
@@ -1090,11 +1181,13 @@ void sub_804568C(FrontendState* state, u32 arg1)
             _currentGameState->unkC64 |= 4;
             sub_804ABFC(8);
         }
+#if !DEBUG
         if (((sub_8057C40() >> 8) & 1) != 0) {
             *(vu16*)REG_DISPCNT |= 0x1000;
         } else {
             *(vu16*)REG_DISPCNT &= 0xEFFF;
         }
+#endif
         break;
     case 2:
         if ((_unk3005DA0 & 9) != 0) {
@@ -1102,9 +1195,11 @@ void sub_804568C(FrontendState* state, u32 arg1)
             sub_80490F8(8);
         }
         break;
+#if !DEBUG
     case 7:
         *(vu16*)REG_DISPCNT |= 0x1000;
         break;
+#endif
     }
 }
 
@@ -1130,7 +1225,11 @@ void sub_8045848(FrontendState* state, u32 arg1)
         _unk30003B0 = 0x800;
         _unk30003B4 = 0xD800;
         menu = &state->menu;
+#if DEBUG
+        newIconMenu(menu, _80693DC);
+#else
         newIconMenu(menu, _80693DC, 0);
+#endif
         sub_8050FEC(menu, 0x9600);
         sub_8049168();
         break;
@@ -1212,7 +1311,11 @@ void sub_8045A7C(FrontendState* state, u32 arg1)
         }
         _unk30003C0 = 0x800;
         _unk30003C4 = 0xD800;
+#if DEBUG
+        newIconMenu(&state->menu, _8069428);
+#else
         newIconMenu(&state->menu, _8069428, 0);
+#endif
         sub_8050FEC(&state->menu, 0x9600);
         break;
     }
@@ -1267,7 +1370,11 @@ void sub_8045A7C(FrontendState* state, u32 arg1)
                 sub_80490F8(0xD);
                 break;
             case 1:
+#if DEBUG
+                sub_80490F8(0x17);
+#else
                 sub_80490F8(0x29);
+#endif
                 break;
             case 2:
                 sub_80490F8(0x1A);
@@ -1319,7 +1426,11 @@ void sub_8045CB4(FrontendState* state, unk32 arg1, unk32 arg2)
         _unk30003E0 = 0x1900;
         _unk30003E4 = 0xC700;
         _unk30003EC = 0x7800;
+#if DEBUG
+        _unk30003F0 = 0x3700;
+#else
         _unk30003F0 = 0x2900;
+#endif
         _unk30003E8 = 0x3000;
         _unk3000458 = _currentGameState->unk6E4 >> 5;
         _unk300045C = _currentGameState->unk6E6 >> 5;
@@ -1385,7 +1496,9 @@ void sub_8045CB4(FrontendState* state, unk32 arg1, unk32 arg2)
             sub_804B00C(_unk3000458 << 5);
             sub_804AFD4(_unk300045C << 5);
             sub_8049178();
+#if !DEBUG
             sub_804ABFC(9);
+#endif
             break;
         }
         if (_unk3005DA0 == 1) {
@@ -1394,8 +1507,13 @@ void sub_8045CB4(FrontendState* state, unk32 arg1, unk32 arg2)
             _unk30003EC = 0x12C00;
             _unk30003C8 = 0x10000;
             _unk30003F0 = 0x11800;
+#if DEBUG
+            sub_804A310();
+            sub_80490F8(0xC);
+#else
             sub_80490F8(0xC);
             sub_804ABFC(8);
+#endif
             break;
         }
         if ((_unk3005DA0 & 0xC0) != 0) {
@@ -1459,8 +1577,17 @@ void sub_80461D8(FrontendState* state, u32 arg1)
         }
         _unk300046C = 0x800;
         _unk3000470 = 0xD800;
+#if DEBUG
+        newIconMenu(&state->menu, _8069514);
+#else
         newIconMenu(&state->menu, _8069514, _currentGameState->unkC68 == 0 ? 1 : 0);
+#endif
         sub_8050FEC(&state->menu, 0x9600);
+#if DEBUG
+        if (_currentGameState->unkC68 == 0) {
+            sub_8050DF8(&state->menu, 1);
+        }
+#endif
         break;
     case 7:
         sub_8051028(&state->menu);
@@ -1677,9 +1804,15 @@ void sub_8046814(FrontendState* state, u32 arg1)
         }
         _unk30004AC = 0x800;
         _unk30004B0 = 0xD800;
+#if DEBUG
+        newIconMenu(&state->menu, _8069108);
+#else
         newIconMenu(&state->menu, _8069108, 0);
+#endif
         sub_8050FEC(&state->menu, 0x9600);
+#if !DEBUG
         sub_8049168();
+#endif
         break;
     case 7:
         sub_8051028(&state->menu);
@@ -1711,11 +1844,19 @@ void sub_8046814(FrontendState* state, u32 arg1)
         }
         if ((_unk3005DA0 & arg1) != 0) {
             sub_8050FC8(&state->menu);
+#if DEBUG
+            sub_8049178();
+#else
             sub_80490F8(_unk3000648);
+#endif
         }
         if ((_unk3005DA0 & 1) != 0) {
             if (state->menu.selection != 0) {
+#if DEBUG
+                sub_8049178();
+#else
                 sub_80490F8(_unk3000648);
+#endif
             } else {
                 sub_80490F8(0x18);
             }
@@ -1738,16 +1879,24 @@ void sub_8046A0C(FrontendState* state, unk32 arg1)
         sub_80596AC(&state->bgLayers[3], -0x10000, 0);
         _unk30004C0 = 0;
         _unk30004C1 = 0;
+#if !DEBUG
         _unk30004BC = 0;
+#endif
         break;
     case 1:
         sub_80439A0(&state->bgLayers[1]);
+#if DEBUG
+        sub_8061844(sub_804A0E0(0), -_unk30004B8 >> 8, 0x4A);
+#else
         sub_8061844(sub_804A0E0(0), -(_unk30004B8 >> 8) + 0x10, 0x4A);
+#endif
         if (_unk30004C1 != 0 && _unk30004C0 == 0) {
             result = sub_80515A4();
+#if !DEBUG
             if (result != 0) {
                 sub_8051640(1);
             }
+#endif
             _unk30004C0 = arg1;
             sub_8061660(sub_804A0E0(0), _806E0DC[result != 0 ? 1 : 2][getLanguage()], 0xF);
         }
@@ -1758,20 +1907,35 @@ void sub_8046A0C(FrontendState* state, unk32 arg1)
             sub_8061660(sub_804A0E0(0), _806E0DC[0][getLanguage()], 0xF);
             _unk30004C1 = 1;
         }
+#if !DEBUG
         _unk30004BC++;
+#endif
         break;
     case 2:
+#if DEBUG
+        if (_unk30004C0 != 0 && (_unk3005DA0 & 1) != 0) {
+            if (sub_804915C() == 0x17) {
+                sub_80490F8(0xC);
+            }
+            if (sub_804915C() == 0x15) {
+                sub_80490F8(0x15);
+            }
+            _unk30004B4 = 0xFFFF0000;
+        }
+#else
         if (_unk30004C0 != 0
             && (((_unk3005DA0 & 1) != 0 && _unk30004BC > 0x78) || _unk30004BC > 0x258)) {
             sub_80490F8(_unk3000648);
             _unk30004B4 = 0xFFFF0000;
         }
+#endif
         break;
     default:
         break;
     }
 }
 
+#if !DEBUG
 void sub_8046B94(FrontendState* state, u32 arg1)
 {
     s32 scrollDelta;
@@ -1812,9 +1976,13 @@ void sub_8046B94(FrontendState* state, u32 arg1)
     }
 }
 
+#endif
+
 void sub_8046CC4(FrontendState* state, u32 arg1)
 {
+#if !DEBUG
     unk32 value;
+#endif
 
     switch (arg1) {
     case 0: {
@@ -1834,12 +2002,24 @@ void sub_8046CC4(FrontendState* state, u32 arg1)
         _unk30004DC = 0xD800;
         _unk30004E0 = sub_80515E0();
         if (_unk30004E0 != 0 && sub_8051558() != 0) {
+#if !DEBUG
             value = sub_8051618() != 0 ? 2 : 0;
+#endif
+#if DEBUG
+            newIconMenu(&state->menu, _806980C);
+#else
             newIconMenu(&state->menu, _806980C, value);
+#endif
         } else {
+#if !DEBUG
             unk32 result;
             result = sub_8051618() != 0;
+#endif
+#if DEBUG
+            newIconMenu(&state->menu, _8069830);
+#else
             newIconMenu(&state->menu, _8069830, result);
+#endif
         }
         sub_8050FEC(&state->menu, 0x9600);
         break;
@@ -1898,10 +2078,14 @@ void sub_8046CC4(FrontendState* state, u32 arg1)
 void initBBCollectionSprite(FrontendBladeState* state)
 {
     const BeybladeData* data;
+#if !DEBUG
     s32 category;
+#endif
 
     data = getBeybladeData0(state->unk34);
+#if !DEBUG
     category = state->unk35;
+#endif
     if (state->unk0 == NULL) {
         state->unk0 = allocSprite(1);
     } else {
@@ -1912,18 +2096,22 @@ void initBBCollectionSprite(FrontendBladeState* state)
         LoadSpriteSheet(state->unk4, &SpriteSheet_823C2C8, 0x3F00, 0x6B00, 1, 0, 0, 0);
     }
     if (state->unk0 != NULL) {
+#if !DEBUG
         if (category == 0) {
+#endif
             LoadSpriteSheet(state->unk0,
                 getDecompressorData(&state->decompressor, data->spriteSheet), 0x1000, 0x3C00, 1, 0,
                 0, 0);
             if (data->palette != NULL) {
                 __fastMemoryCopyARM(data->palette, (void*)OBJ_PLTT, 0x20);
             }
+#if !DEBUG
         } else {
             LoadSpriteSheet(
                 state->unk0, &SpriteSheet_824F010, 0x1000, 0x3C00, 1, 0, 0, category - 1);
             __fastMemoryCopyARM(Pal_825105C, (void*)OBJ_PLTT, 0x20);
         }
+#endif
     }
     if (state->unk4 != NULL) {
         state->unk4->frame.word = state->unk34;
@@ -2141,7 +2329,11 @@ void selectBladeFrontendHandler(FrontendState* state, unk32 command, unk32 arg2)
         sprite3 = allocSprite(0);
         _unk3000544 = sprite3;
         if (sprite3 != NULL) {
+#if DEBUG
+            LoadSpriteSheet(sprite3, &SpriteSheet_823BF04, 0x18000, 0x2000, 0, 0, 2, 1);
+#else
             LoadSpriteSheet(sprite3, &SpriteSheet_823BF04, 0x18000, 0x1B00, 0, 0, 2, 2);
+#endif
         } else {
             printf(Str_86FD704);
         }
@@ -2171,7 +2363,11 @@ void selectBladeFrontendHandler(FrontendState* state, unk32 command, unk32 arg2)
         _unk3000550 = 0x4800;
         _unk3000554 = 0xDC00;
         _unk3000558 = 0x1A00;
+#if DEBUG
+        _unk300055C = 0x1A00;
+#else
         _unk300055C = 0x1B00;
+#endif
         _unk30004E8 = 0x10000;
         _unk30004E4 = 0;
         sub_80596AC(&state->bgLayers[3], -_unk30004E8, 0x2400);
@@ -2183,6 +2379,7 @@ void selectBladeFrontendHandler(FrontendState* state, unk32 command, unk32 arg2)
         _unk30004F0.unk28 = sub_804A0E0(5);
         _unk30004F0.unk2C = sub_804A0E0(6);
         _unk30004F0.unk30 = sub_804A0E0(7);
+#if !DEBUG
         sub_8062318(_unk30004F0.unk14, 1);
         sub_8062318(_unk30004F0.unk18, 1);
         sub_8062318(_unk30004F0.unk1C, 1);
@@ -2191,6 +2388,7 @@ void selectBladeFrontendHandler(FrontendState* state, unk32 command, unk32 arg2)
         sub_8062318(_unk30004F0.unk28, 1);
         sub_8062318(_unk30004F0.unk2C, 1);
         sub_8062318(_unk30004F0.unk30, 1);
+#endif
         _unk30004F0.unk4 = NULL;
         _unk30004F0.unk36 = 0;
         sub_8055C4C(&_unk30004F0.decompressor);
@@ -2261,12 +2459,20 @@ void selectBladeFrontendHandler(FrontendState* state, unk32 command, unk32 arg2)
             _unk3000540->x += (((_unk300054C - _unk3000540->x) >> 2)
                 - Unk_874CC3C[(sub_8057C40() & 0x1FE) >> 1] + _unk30004E4);
         }
+#if DEBUG
+        if (_unk3000544 != NULL) {
+            _unk3000544->x += ((_unk3000554 - _unk3000544->x) >> 2) - _unk30004E4;
+            _unk3000544->y += ((_unk300055C - _unk3000544->y) >> 3)
+                - (Unk_874CC3C[(sub_8057C40() & 0x1FE) >> 1] >> 2) - _unk30004E4;
+        }
+#else
         sprite = _unk3000544;
         if (sprite != NULL) {
             sprite->x += ((_unk3000554 - sprite->x) >> 2) - _unk30004E4;
             sprite->y += (_unk300055C - sprite->y) >> 3;
             sprite->frame.word = (((sub_8057C40() >> 8) & 1) != 0) ? 2 : 3;
         }
+#endif
         if (_unk3000539 != 0 && ((_unk30004E8 >> 8) > 0xFE) && _unk30004E4 == 0x10000) {
             _unk30004E4 = 0;
         }
@@ -2297,17 +2503,25 @@ void selectBladeFrontendHandler(FrontendState* state, unk32 command, unk32 arg2)
                 if (sub_8051780(4) != 0) {
                     sub_805185C(_unk30004F0.unk34);
                     sub_80490F8(0x1F);
+#if !DEBUG
                     sub_804ABFC(8);
+#endif
                 } else if ((_currentGameState->unkC64 & 4) != 0) {
                     sub_805185C(_unk30004F0.unk34);
                     sub_80490F8(0x1B);
+#if !DEBUG
                     sub_804ABFC(8);
+#endif
                 } else {
+#if !DEBUG
                     sub_804ABFC(9);
+#endif
                     sub_8049178();
                 }
             } else {
+#if !DEBUG
                 sub_804ABFC(9);
+#endif
                 sub_8049178();
             }
         }
@@ -2315,8 +2529,12 @@ void selectBladeFrontendHandler(FrontendState* state, unk32 command, unk32 arg2)
             keyState5 = sub_805A914(5);
             keyState4 = sub_805A914(4);
             if ((_unk3005DA0 & 0x20) != 0
+#if DEBUG
+                || (keyState5->var08 > 0xF0 && ((sub_8057C40() >> 4) & 7) == 0)) {
+#else
                 || ((_keyInput & 0x20) != 0 && keyState5->var08 > 0xF0
                     && ((sub_8057C40() >> 4) & 7) == 0)) {
+#endif
                 count = 0;
                 index = _unk30004F0.unk34 - 1;
                 if (index < 0) {
@@ -2336,8 +2554,12 @@ void selectBladeFrontendHandler(FrontendState* state, unk32 command, unk32 arg2)
                 _unk3000564 = 0;
                 sub_804ABFC(7);
             } else if ((_unk3005DA0 & 0x10) != 0
+#if DEBUG
+                || (keyState4->var08 > 0xF0 && ((sub_8057C40() >> 4) & 7) == 0)) {
+#else
                 || ((_keyInput & 0x10) != 0 && keyState4->var08 > 0xF0
                     && ((sub_8057C40() >> 4) & 7) == 0)) {
+#endif
                 count = 0;
                 index = _unk30004F0.unk34 + 1;
                 if (index > 0x3B) {
@@ -2365,8 +2587,10 @@ void selectBladeFrontendHandler(FrontendState* state, unk32 command, unk32 arg2)
                 } else {
                     _unk30004F0.unk35 = 4;
                 }
+#if !DEBUG
                 _unk3000564 = 0;
                 sub_8047080(&_unk30004F0, 0);
+#endif
                 sub_804ABFC(7);
             } else {
                 if (_unk30004F0.unk35 <= 3) {
@@ -2374,8 +2598,10 @@ void selectBladeFrontendHandler(FrontendState* state, unk32 command, unk32 arg2)
                 } else {
                     _unk30004F0.unk35 = 0;
                 }
+#if !DEBUG
                 _unk3000564 = 0;
                 sub_8047080(&_unk30004F0, 0);
+#endif
                 sub_804ABFC(7);
             }
             sub_804712C(&_unk30004F0);
@@ -2484,7 +2710,11 @@ void sub_80480EC(FrontendState* state, unk32 arg1)
         _unk30005B8 = 0x800;
         _unk30005BC = 0xD800;
         menu = &state->menu;
+#if DEBUG
+        newIconMenu(menu, _8069D04);
+#else
         newIconMenu(menu, _8069D04, 0);
+#endif
         sub_8050FEC(menu, 0x9600);
         sub_8049168();
         break;
@@ -2565,7 +2795,11 @@ void sub_8048310(FrontendState* state, unk32 arg1)
         }
         _unk30005C8 = 0x800;
         _unk30005CC = 0xD800;
+#if DEBUG
+        newIconMenu(&state->menu, &_8069D50);
+#else
         newIconMenu(&state->menu, &_8069D50, 0);
+#endif
         sub_8050FEC(&state->menu, 0x9600);
         sub_8049168();
         if (sub_805FFE4() == 0 || sub_8060070() == 0) {
@@ -2627,10 +2861,14 @@ void sub_8048310(FrontendState* state, unk32 arg1)
                 packetState->packet.unk2_4 = 1;
                 if (state->menu.selection == 0) {
                     _currentGameState->unk6A4 = 1;
+#if !DEBUG
                     _currentGameState->unk6A9 = 0;
+#endif
                 } else {
                     _currentGameState->unk6A4 = 2;
+#if !DEBUG
                     _currentGameState->unk6A9 = 6;
+#endif
                 }
                 _currentGameState->unk6A6 = 0;
                 _currentGameState->unk6A7 = 0;
@@ -2672,7 +2910,11 @@ void sub_804868C(FrontendState* state, unk32 arg1)
         }
         _unk30005D8 = 0x800;
         _unk30005DC = 0xD800;
+#if DEBUG
+        newIconMenu(&state->menu, &_8069D9C);
+#else
         newIconMenu(&state->menu, &_8069D9C, 0);
+#endif
         sub_8050FEC(&state->menu, 0x9600);
         sub_8049168();
         if (sub_805FFE4() == 0 || sub_8060070() == 0) {
@@ -2725,9 +2967,11 @@ void sub_804868C(FrontendState* state, unk32 arg1)
                 if ((_unk3005DA0 & 1) != 0) {
                     packetState->packet.unk2_4 = 1;
                 }
+#if !DEBUG
                 if ((_unk3005DA0 & 2) != 0) {
                     packetState->packet.unk2_4 = 2;
                 }
+#endif
             }
             if (sub_8043970(record, 6) == 0) {
                 return;
@@ -2759,6 +3003,7 @@ void sub_804868C(FrontendState* state, unk32 arg1)
                 sub_8050F98(&state->menu);
                 sub_80490F8(0x1B);
             }
+#if !DEBUG
             if (record->packet.unk2_4 == 2) {
                 packetState->packet.unk2_4 = 2;
                 _unk30005D8 = 0xFFFF0000;
@@ -2766,6 +3011,7 @@ void sub_804868C(FrontendState* state, unk32 arg1)
                 sub_8050FC8(&state->menu);
                 sub_80490F8(0x20);
             }
+#endif
             sub_8043960(packetState);
         } else if (_unk3005DA0 == 1) {
             sub_80490F8(0x1B);
@@ -2810,6 +3056,7 @@ void sub_8048AE8(FrontendState* state, unk32 arg1, unk32 arg2)
         _unk30005F0.sprite0 = allocSprite(0);
         _unk30005F0.sprite1 = allocSprite(0);
         _unk30005F0.sprite2 = allocSprite(0);
+#if !DEBUG
         if (_unk30005F0.sprite0 != NULL) {
             LoadSpriteSheet(_unk30005F0.sprite0, &SpriteSheet_8251F40, 0x10000, 0x4000, 0, 0, 0, 0);
         }
@@ -2819,6 +3066,7 @@ void sub_8048AE8(FrontendState* state, unk32 arg1, unk32 arg2)
         if (_unk30005F0.sprite2 != NULL) {
             LoadSpriteSheet(_unk30005F0.sprite2, &SpriteSheet_8252994, 0x14000, 0x4A00, 0, 0, 0, 0);
         }
+#endif
         _unk30005F0.state = 1;
         _unk30005F0.timer = 0;
         sub_8049168();
@@ -2852,10 +3100,30 @@ void sub_8048AE8(FrontendState* state, unk32 arg1, unk32 arg2)
             sub_80596AC(&state->bgLayers[3], -scrollDelta, 0);
             _unk30005E8 += scrollDelta;
         }
+#if DEBUG
+        if (_unk30005EC != 0) {
+            sub_8048A74(&_unk30005F0, _unk30005E8);
+        }
+#else
         sub_8048A74(&_unk30005F0, _unk30005E8);
+#endif
         break;
     case 8:
         if (arg2 == 1) {
+#if DEBUG
+            if (_unk30005F0.sprite0 != NULL) {
+                LoadSpriteSheet(
+                    _unk30005F0.sprite0, &SpriteSheet_8251F40, 0x10000, 0x4000, 0, 0, 0, 0);
+            }
+            if (_unk30005F0.sprite1 != NULL) {
+                LoadSpriteSheet(
+                    _unk30005F0.sprite1, &SpriteSheet_8251F40, 0x18000, 0x4000, 0, 0, 0, 0);
+            }
+            if (_unk30005F0.sprite2 != NULL) {
+                LoadSpriteSheet(
+                    _unk30005F0.sprite2, &SpriteSheet_8252994, 0x14000, 0x4A00, 0, 0, 0, 0);
+            }
+#endif
             _unk30005EC = arg2;
         }
         break;
@@ -2866,7 +3134,9 @@ void sub_8048AE8(FrontendState* state, unk32 arg1, unk32 arg2)
                 state->unk7F = 0;
                 sub_80600B4();
                 sub_80490F8(0xA);
+#if !DEBUG
                 sub_804ABFC(9);
+#endif
                 _unk30005E4 = 0x10000;
             }
         }
@@ -2879,7 +3149,9 @@ void sub_8048AE8(FrontendState* state, unk32 arg1, unk32 arg2)
             }
             if (--_unk30005E2 == 0) {
                 sub_80490F8(0x20);
+#if !DEBUG
                 sub_804ABFC(8);
+#endif
                 _unk30005E4 = 0x10000;
             }
         }

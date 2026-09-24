@@ -2,7 +2,6 @@
 
 #include "event.h"
 #include "gameinit.h"
-#include "include_asm.h"
 #include "ram.h"
 #include "unsorted.h"
 

@@ -44,6 +44,9 @@ void sub_805295C(void);
 
 extern const SpriteSheet SpriteSheet_86FBC4C;
 
+#if DEBUG
+INCLUDE_ASM("asm/debug/debug_sub_08050D48.s");
+#else
 void gameLoop(void)
 {
     SpriteEntry* sprite = NULL;
@@ -273,6 +276,7 @@ void gameLoop(void)
     transition(1, 0);
     sub_80556F4();
 }
+#endif
 
 INCLUDE_ASM("asm/dump/804a388-tutorial/80520f4.s");
 
@@ -396,8 +400,16 @@ void sub_8052514(void)
 }
 
 INCLUDE_ASM("asm/dump/804a388-tutorial/8052534.s");
+#if DEBUG
+INCLUDE_ASM("asm/debug/debug_sub_08051920.s");
+#else
 INCLUDE_ASM("asm/dump/804a388-tutorial/805253c.s");
+#endif
+#if DEBUG
+INCLUDE_ASM("asm/debug/debug_sub_0805196C.s");
+#else
 INCLUDE_ASM("asm/dump/804a388-tutorial/8052588.s");
+#endif
 
 void sub_80526C8(GameData* gameData, SpriteEntry* sprite, Actor* targetActor)
 {

@@ -4,8 +4,16 @@
 
 extern const unk8 Unk_874CEBC[];
 
+#if DEBUG
+INCLUDE_ASM("asm/debug/debug_sub_0805686C.s");
+#else
 INCLUDE_ASM("asm/dump/804a388-tutorial/80575f4-initAiManagement.s");
+#endif
+#if DEBUG
+INCLUDE_ASM("asm/debug/debug_sub_08056960.s");
+#else
 INCLUDE_ASM("asm/dump/804a388-tutorial/80576ec.s");
+#endif
 INCLUDE_ASM("asm/dump/804a388-tutorial/80577a0-deallocateAiManagement.s");
 INCLUDE_ASM("asm/dump/804a388-tutorial/80577d4-fn_aiStubFunc.s");
 INCLUDE_ASM("asm/dump/804a388-tutorial/80577d8.s");

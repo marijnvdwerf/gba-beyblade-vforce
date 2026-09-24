@@ -1,6 +1,5 @@
 #include "memory.h"
 
-#include "include_asm.h"
 #include "ram.h"
 #include "unsorted.h"
 
@@ -54,9 +53,11 @@ AllocatedBlock* fastAllocate(unk32 size)
     }
 
     block = getValidAllocatedBlock(_wramBlocks, BLOCK_COUNT);
+#if !DEBUG
     if (block == NULL) {
         printf("Error in fastAllocate(), unable to allocate %i bytes\n", size);
     }
+#endif
 
     block2 = sub_805A53C(size, _wram, sizeof(_wram), _nextWramBlock, block, &_nextWramBlock);
     if (block2 != NULL) {
@@ -78,9 +79,11 @@ AllocatedBlock* slowAllocate(unk32 size)
     }
 
     block = getValidAllocatedBlock(_exramBlocks, BLOCK_COUNT);
+#if !DEBUG
     if (block == NULL) {
         printf("Error in slowAllocate(), unable to allocate %i bytes\n", size);
     }
+#endif
 
     block2 = sub_805A53C(size, (unk8*)_exram, EXRAM_SIZE, _nextExramBlock, block, &_nextExramBlock);
     if (block2 != NULL) {
@@ -215,7 +218,11 @@ AllocatedBlock* getValidAllocatedBlock(AllocatedBlock (*blockList)[], s32 count)
 {
     AllocatedBlock* block = &(*blockList)[0];
 
+#if DEBUG
+    while (count > 0) {
+#else
     while (count-- != 0) {
+#endif
         if (block->size == 0 && block->address == NULL) {
             return block;
         }
@@ -223,7 +230,9 @@ AllocatedBlock* getValidAllocatedBlock(AllocatedBlock (*blockList)[], s32 count)
         block++;
     }
 
+#if !DEBUG
     printf("Error in getValidAllocatedBlock(), no further AllocatedBlocks available\n");
+#endif
     return NULL;
 }
 

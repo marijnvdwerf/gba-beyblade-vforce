@@ -49,9 +49,15 @@ endforeach()
 set_property(TARGET rom APPEND PROPERTY ADDITIONAL_CLEAN_FILES
     "${_rom_clean_files}")
 
+# ROM_PAD_BYTE optionally sets the fill for the padding after the last section
+# (objcopy's default, and every retail ROM, is 0x00).
+set(_rom_gap_fill "")
+if(DEFINED ROM_PAD_BYTE)
+    set(_rom_gap_fill --gap-fill "${ROM_PAD_BYTE}")
+endif()
 add_custom_command(
     OUTPUT "${CMAKE_BINARY_DIR}/rom.gba"
-    COMMAND "${CMAKE_OBJCOPY}" -O binary --pad-to 0x8800000
+    COMMAND "${CMAKE_OBJCOPY}" -O binary ${_rom_gap_fill} --pad-to 0x8800000
             "$<TARGET_FILE:rom>" "${CMAKE_BINARY_DIR}/rom.gba"
     DEPENDS rom
     VERBATIM)

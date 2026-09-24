@@ -5,7 +5,11 @@
 
 extern const unk8 Str_8729398[];
 
+#if DEBUG
+void newIconMenu(FrontendMenu*, const FrontendMenuData*);
+#else
 void newIconMenu(FrontendMenu*, const FrontendMenuData*, unk32);
+#endif
 void sub_8050C18(FrontendMenu*);
 void sub_8050DF8(FrontendMenu*, s32);
 void sub_8050E80(FrontendMenu*);

@@ -173,7 +173,7 @@ void sub_805568C(void)
 
 void sub_80556C4(void)
 {
-    _gameData->projectileSystem.unk7A = 0;
+    _gameData->projectileSystem.unk7C.parts.unk7E = 0; /* beta stores at +0x7E */
 }
 
 unk32 sub_80556DC(unk32 arg0)

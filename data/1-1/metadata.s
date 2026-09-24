@@ -1,5 +1,8 @@
     .include "asm/common.inc"
 
+.if DEBUG
+    .include "data/debug/1-1/metadata.s"
+.else
 global LineDataE01S01
     .4byte NULL
     .4byte NULL
@@ -53,4 +56,4 @@ LineDataE01S01_10:
     linedata_18 0x2FB4
     linedata_1 0x8CEC, 3
     linedata_7 0x2FB4, 2, 1
-
+.endif

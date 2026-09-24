@@ -201,7 +201,7 @@ loc_8756C9C:
 		B	loc_8756CB8
 
 off_8756CB4:
-    .4byte 0x3005E70
+    .4byte pad_3005E70
 
 
 

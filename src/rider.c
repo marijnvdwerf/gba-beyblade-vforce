@@ -7,7 +7,6 @@
 #include "camera.h"
 #include "collision.h"
 #include "geometry.h"
-#include "include_asm.h"
 #include "levelhud.h"
 #include "memory.h"
 #include "particle.h"
@@ -43,10 +42,18 @@ void initRider(
     actor->callbacks.unk0 = _unk3000FD0;
     actor->unkB0 = convert3DCoordsto2DCoords;
     actor->unkB4.rider = rider;
+#if DEBUG
+    actor->unkBC = arg5 != 0 ? 2 : 1;
+#else
     actor->unkBC = arg5 != 0 ? 0x20 : 0x10;
+#endif
     s_rider_804C4B4(rider, actor);
     rider->unk4 = rider;
+#if DEBUG
+    actor_8057C58(shadow, &SpriteSheet_86FAEAC, layer->records, 0, 0, 0, -1);
+#else
     actor_8057C58(shadow, &SpriteSheet_86FAEAC, layer->records, -0x7D00, -0x7D00, 0x7D00, -1);
+#endif
     sub_80585C8(shadow, 1);
     ActorSetSpriteOffset(shadow, 8, 4);
     shadow->unk39 = 0;
@@ -63,7 +70,11 @@ void initRider(
     rider->unk3D8.unkC = 0;
     rider->unk3D8.unk8 = 0;
     if (arg5 != 0) {
+#if DEBUG
+        rider->unk3C4 = allocSprite(0);
+#else
         rider->unk3C4 = allocSprite(1);
+#endif
         if (rider->unk3C4 != NULL) {
             LoadSpriteSheet(rider->unk3C4, &SpriteSheet_86FAF34, 0, 0, 0, 0, 0, 0);
         }
@@ -310,13 +321,21 @@ RiderBase* sub_804B7FC(RiderBase* rider)
         } else {
             candidate = &_gameData->base;
         }
+#if DEBUG
+        if (candidate != rider) {
+#else
         if (candidate != rider && (candidate->unk3CC & 0xC) == 0
             && RiderHasFlag(candidate, 2) == 0) {
+#endif
             dx = (candidate->unk0->x >> 8) - x;
             dy = (candidate->unk0->y >> 8) - y;
             dz = (candidate->unk0->z >> 8) - z;
             distance = dx * dx + dy * dy + dz * dz;
+#if DEBUG
+            if (best == NULL || distance < bestDistance) {
+#else
             if (distance < bestDistance) {
+#endif
                 bestDistance = distance;
                 best = candidate;
             }

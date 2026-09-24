@@ -19,7 +19,11 @@
 
 INCLUDE_ASM("asm/dump/8040d18/8048f80.s");
 INCLUDE_ASM("asm/dump/8040d18/8048fb4.s");
+#if DEBUG
+INCLUDE_ASM("asm/debug/debug_sub_08047E38.s");
+#else
 INCLUDE_ASM("asm/dump/8040d18/8048fc4-nullsub_38.s");
+#endif
 
 void nullsub_33(FrontendState* state, unk32 arg1)
 {
@@ -109,6 +113,9 @@ void sub_8049178(void)
         _unk3000650.unk8 = _unk3000650.unk0;
     }
     sub_80495C4();
+#if DEBUG
+    sub_804AE34(0, 60);
+#endif
 }
 
 INCLUDE_ASM("asm/dump/8040d18/80491c4.s");
@@ -294,6 +301,13 @@ void sub_8049458(void)
         sub_80434EC(state);
         sub_8049344(4);
         state->transition.value += state->transition.unk585;
+#if DEBUG
+        if (state->transition.value == state->transition.unk586) {
+            state->transition.value = state->transition.unk586;
+            sub_8049344(1);
+            state->transition.unk585 = 0;
+        }
+#endif
         sub_8057930();
         sub_80490CC(8, count++);
         if (state->transition.unk585 == 0) {
@@ -301,11 +315,13 @@ void sub_8049458(void)
                 sub_804374C(state);
             sub_80490CC(2, 0);
         }
+#if !DEBUG
         if (_unk3000650.transition.value == _unk3000650.transition.unk586) {
             _unk3000650.transition.value = _unk3000650.transition.unk586;
             sub_8049344(1);
             _unk3000650.transition.unk585 = 0;
         }
+#endif
     }
     sub_804A280(&_unk3000650);
 }

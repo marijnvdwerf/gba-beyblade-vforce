@@ -111,7 +111,11 @@ void sub_804FAD4(void)
     newMotionGroup(motion, &state->levelHud.text0.unk14, 2);
     sub_8050578(motion, 0x4800, 0x100);
     sub_80504E4(motion, 0, 0x34, 0, 0x14);
+#if DEBUG
+    state->levelHud.status = 0x50;
+#else
     state->levelHud.status = 0x5A;
+#endif
     state->levelHud.state = 3;
 }
 
@@ -133,7 +137,11 @@ void sub_804FB6C(void)
     sub_8050578(motion, 0x4800, 0x100);
     sub_80504E4(motion, 0, 0x34, 0, 0x14);
     state->levelHud.status = 0x80;
+#if DEBUG
+    state->levelHud.state = 8;
+#else
     state->levelHud.state = 5;
+#endif
 }
 
 void sub_804FC00(unk32 arg0)
@@ -163,22 +171,43 @@ void getItem(unk32 item)
     GameData* state;
     SpriteTextCleanup* text0;
     MotionGroup* motion;
+#if DEBUG
+    MotionGroup* motion1;
+#endif
     const unk8* const* table;
 
     state = _gameData;
     text0 = &state->levelHud.text0;
     getLevelDescription2();
     sub_804FD64();
+#if DEBUG
+    state->levelHud.flags |= 6;
+#else
     state->levelHud.flags |= 0x22;
+#endif
     table = &_806E724[0x14];
     sub_8061660(text0, table[getLanguage()], 0xD);
     sub_8061660(&state->levelHud.text1, sub_8057048(item), 0xC);
     motion = &state->levelHud.motion0;
     newMotionGroup(motion, &state->levelHud.text0.unk14, 2);
+#if DEBUG
+    motion1 = &state->levelHud.motion1;
+    newMotionGroup(motion1, &state->levelHud.text1.unk14, 2);
+    sub_8050578(motion, 0x7000, 0x100);
+    sub_8050578(motion1, 0x8000, 0x100);
+#else
     sub_8050578(motion, 0x6E00, 0x100);
+#endif
     sub_80504E4(motion, 0, 0x34, 0, 0x14);
+#if DEBUG
+    sub_80504E4(motion1, 0, -0x34, 0, -6);
+#endif
     state->levelHud.status = 0x80;
+#if DEBUG
+    state->levelHud.state = 1;
+#else
     state->levelHud.state = 6;
+#endif
 }
 
 void sub_804FD64(void)
@@ -200,6 +229,7 @@ void sub_804FD64(void)
         sub_8050584(&base->levelHud.motion1);
         *flags &= 0xFFFB;
     }
+#if !DEBUG
     if ((*flags & 0x10) != 0) {
         sub_8061228(hud);
         *flags &= 0xFFEF;
@@ -208,6 +238,7 @@ void sub_804FD64(void)
         sub_8061228(&base->levelHud.text1);
         *flags &= 0xFFDF;
     }
+#endif
 }
 
 void sub_804FE14(void)

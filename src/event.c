@@ -8,7 +8,6 @@
 #include "effects.h"
 #include "gameinit.h"
 #include "geometry.h"
-#include "include_asm.h"
 #include "memory.h"
 #include "music.h"
 #include "ram.h"
@@ -239,8 +238,10 @@ void processMetadata_4(LevelGeometryAddresses* arg0, GeometryLine* arg1, unk32 l
     RiderBase* rider;
     Actor* actor;
     LineMetaObject* metadata;
+#if !DEBUG
     unk32 x;
     unk32 y;
+#endif
 
     GetStruct4(lineIndex);
     metadata = event;
@@ -251,6 +252,14 @@ void processMetadata_4(LevelGeometryAddresses* arg0, GeometryLine* arg1, unk32 l
         rider->unk44 += metadata->unk8.transform.y;
         actor->unk48 += metadata->unk8.transform.z;
         if (RiderHasFlag(rider, 0x4000000) == 0) {
+#if DEBUG
+            sub_8055734(3, NULL, NULL);
+            if (metadata->unk8.transform.z != 0) {
+                sub_804ABFC(0xD);
+            } else {
+                sub_804ABFC(0xE);
+            }
+#else
             if (metadata->unk8.transform.z != 0) {
                 sub_804ABFC(0xD);
                 sub_8055734(3, NULL, NULL);
@@ -270,6 +279,7 @@ void processMetadata_4(LevelGeometryAddresses* arg0, GeometryLine* arg1, unk32 l
                 sub_804ABFC(0xE);
                 sub_805582C(0, NULL, x * 4, -y * 4, 0);
             }
+#endif
         }
     }
 }

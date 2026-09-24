@@ -345,8 +345,10 @@ typedef struct GameData {
 } GameData;
 
 typedef char LevelGeometryAddressesSizeCheck[(sizeof(LevelGeometryAddresses) == 0x11C) ? 1 : -1];
-typedef char GameDataGeometryOffsetCheck[(offsetof(GameData, unk434.geometry) == 0x65C) ? 1 : -1];
-typedef char GameDataQuadTreeOffsetCheck[(offsetof(GameData, unk7A4) == 0x7A4) ? 1 : -1];
+typedef char GameDataGeometryOffsetCheck
+    [(offsetof(GameData, unk434.geometry) == (DEBUG ? 0x658 : 0x65C)) ? 1 : -1];
+typedef char
+    GameDataQuadTreeOffsetCheck[(offsetof(GameData, unk7A4) == (DEBUG ? 0x7A0 : 0x7A4)) ? 1 : -1];
 
 typedef struct CurrentGameStateTail {
     s32 unk0;

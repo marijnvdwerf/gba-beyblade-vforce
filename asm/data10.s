@@ -21,8 +21,7 @@ global ShadowFontMeta
     .byte 5, 0, 0, 0, 0, 0, 0, 0
     .byte 0, 0, 0, 0, 0, 0, 0, 0
     .byte 0, 0, 0, 0, 0, 0, 0, 0
-    .byte 0, 4, 3, 2, 2, 0, 3, 4
-    .byte 3
+    .byte 0, 4, 3, 2, 0, 0 
 
 global NormalFontMeta
     .byte  8,  8,  8,  8,  8,  8,  8,  8
@@ -64,8 +63,10 @@ global LargeFontMeta
     .byte 10,  1,  0,  0,  0,  0,  9,  9
     .byte  9,  9,  9,  9,  9,  9,  1,  1
     .byte  5,  5,  3,  3,  0,  0,  0,  0
-    .byte  0,  0,  8,  6,  7,  0,  6,  0
-    .byte  0,  1,  2,  2,  1,  3,  3,  1
+    .byte  0,  0,  8,  6,  7,  0
+    
+
+    .byte   1,  2,  2,  1,  3,  3,  1
     .byte  1, 12,  4,  2,  4,  1,  1,  1
     .byte  1,  1,  1,  2,  2,  1,  1,  0
     .byte  0,  1,  2,  3,  3,  3,  3,  3
@@ -85,3 +86,4 @@ global LargeFontMeta
     .byte  8,  0,  0, 16, 16,  2,  2,  6
     .byte  6, 12,  8,  4,  0,  6,  0
 
+    .byte 0, 0 

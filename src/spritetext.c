@@ -34,7 +34,9 @@ void allocFont(SpriteTextCleanup* arg0, const SpriteSheet* arg1, const unk8* arg
     arg0->unk10 = 0x100;
     arg0->unk12 = 0x100;
     arg0->unkF = 0;
+#if !DEBUG
     arg0->unk2B = 0;
+#endif
     arg0->unk28 = 5;
     arg0->unk29 = 0;
     arg0->unk2A = arg1->unk5 + 4;
@@ -225,7 +227,11 @@ u8 showString(SpriteTextCleanup* arg0, const u8* text, u8 mode)
         return;
     }
     sprite = arg0->unk14.next;
+#if DEBUG
+    result = resizeSpriteBlock(&arg0->unk14, text_width + count, 0);
+#else
     result = resizeSpriteBlock(&arg0->unk14, text_width + count, arg0->unk2B);
+#endif
     if (result == NULL) {
         printf(Str_8755B58, text);
         return 0;
@@ -578,11 +584,13 @@ void sub_80622E8(UnkMenuItem* item, SpriteTextCleanup* cleanup)
         (item->text.y << 8) >> 16, item->text.unkC, item->text.unk8);
 }
 
+#if !DEBUG
 void sub_8062318(SpriteTextCleanup* arg0, unk8 arg1)
 {
     if (arg0 != NULL) {
         arg0->unk2B = arg1;
     }
 }
+#endif
 
 ASM_ZEROPAD

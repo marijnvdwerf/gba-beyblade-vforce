@@ -12,7 +12,15 @@ SECTIONS {
         src/ram.c.o(.data);
         *libgcc.a:fp-bit.o(.bss);
         *libgcc.a:dp-bit.o(.bss);
+/* The beta's src/ram.c IWRAM layout is 0x50 bytes longer than the US one
+   (see the #if DEBUG arm of src/ram.c), so everything pinned after it --
+   ram2/memory/keystate/ram3 and _iwram_code_start -- sits 0x50 higher.
+   All 88 cleanly-evidenced symbols at or above ram2 show exactly +0x50. */
+#if DEBUG
+        . = 0xE30;
+#else
         . = 0xDE0;
+#endif
         _unk3000DE0 = .;
         . += 0x10;
         src/ram2.c.o(.data);

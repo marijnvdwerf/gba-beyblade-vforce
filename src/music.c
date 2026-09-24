@@ -47,7 +47,9 @@ void sub_804ABFC(unk32 arg0)
         break;
     case 12:
         sub_804AE34(10, 60);
+#if !DEBUG
         sub_804AD44();
+#endif
         break;
     case 13:
         sub_804AE34(11, 60);
@@ -57,7 +59,9 @@ void sub_804ABFC(unk32 arg0)
         break;
     case 15:
         sub_804AE34(13, 60);
+#if !DEBUG
         sub_804AD50();
+#endif
         break;
     case 17:
         sub_804AE34(15, 60);
@@ -74,34 +78,45 @@ void sub_804ABFC(unk32 arg0)
     }
 }
 
+#if !DEBUG
 void sub_804ACF0(void)
 {
     _unk3000F18 = _currentGameState->unk6E4;
     _unk3000F14 = _currentGameState->unk6E6;
     _unk3000F1C = 0;
 }
+#endif
 
+#if !DEBUG
 void sub_804AD28(void)
 {
     sub_804AFD4((u16)_unk3000F14); // TODO: figure out how to remove cast
     _unk3000F1C = 0;
 }
+#endif
 
+#if !DEBUG
 void sub_804AD44(void)
 {
     _unk3000F1C = 1;
 }
+#endif
 
+#if !DEBUG
 void sub_804AD50(void)
 {
     _unk3000F1C = -0x18;
 }
+#endif
 
+#if !DEBUG
 unk32 sub_804AD60(void)
 {
     return _unk3000F1C != 0;
 }
+#endif
 
+#if !DEBUG
 void sub_804AD74(void)
 {
     s32 upper;
@@ -141,6 +156,7 @@ void sub_804AD74(void)
         }
     }
 }
+#endif
 
 void nullsub_40(void)
 {

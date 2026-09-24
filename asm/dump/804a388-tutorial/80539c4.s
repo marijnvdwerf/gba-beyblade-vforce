@@ -17,7 +17,7 @@ sub_80539C4:
 	.align	2, 0
 .L80539DC:
 	.4byte	_gameData
-	.4byte	0xc8c
+	.4byte	0xc88
 .L80539E4:
 	mov	r0, #0x0
 .L80539E6:

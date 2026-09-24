@@ -6,7 +6,6 @@
 #include "debug.h"
 #include "effects.h"
 #include "frontend.h"
-#include "include_asm.h"
 #include "keystate.h"
 #include "layer.h"
 #include "memory.h"
@@ -120,9 +119,15 @@ void collectionListFrontendHandler(FrontendState* state, unk32 command)
                     sub_8060A60(_unk3000138);
                 }
                 if (_unk3000138 != NULL) {
+#if DEBUG
+                    LoadSpriteSheet(_unk3000138,
+                        getDecompressorData(&_unk3000140, sub_8057094(_unk3000114.word)), 0x2900,
+                        0xA00, 1, 0, 0, 0);
+#else
                     LoadSpriteSheet(_unk3000138,
                         getDecompressorData(&_unk3000140, sub_8057094(_unk3000114.word)), 0x2900,
                         0x800, 1, 0, 0, 0);
+#endif
                     _unk3000138->oam_attr_2 = (_unk3000138->oam_attr_2 & 0xFFF) | 0x3000;
                     __fastMemoryCopyARM(
                         sub_8057068(_unk3000114.word), (void*)(OBJ_PLTT + 0x60), 0x20);
@@ -273,7 +278,9 @@ void collectionListFrontendHandler(FrontendState* state, unk32 command)
         if ((_unk3005DA0 & 0xB) != 0) {
             sub_8049178();
             _unk30000F8 = -0x10000;
+#if !DEBUG
             sub_804ABFC(9);
+#endif
         }
         break;
     case 7:
